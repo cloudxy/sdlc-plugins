@@ -104,7 +104,7 @@ Packets keep `sdlc-workflow:<role>` (host schema in [hosts.md](references/platfo
 
 ## Step 4 — human decision points
 
-- **Discovery freeze** (Step 1b), **high-risk `profile`** (Step 2), **design direction pick** (`ui: yes`), **strategic `Q-*`** (silence ≠ consent; record quote in `open_questions`), **acceptance `有条件通过`**, and **production deploy authorization**. List operational defaults in your report.
+- **Discovery freeze** (Step 1b), **high-risk `profile`** (Step 2), **design direction pick** (`ui: yes`), **strategic `Q-*`** (silence ≠ consent; record quote in `open_questions`), **acceptance `有条件通过`**, and **production deploy authorization**. List operational defaults in your report. **依赖功能发布的外部触达/预算外发**须通过 [review-mode.md](references/modes/review-mode.md) Track A 核验（须核对目标环境 `release_ready` 放行意见与 SRE `checklist.md` 实际已开放批次覆盖目标人群，拒绝 `local_verified`/未开放/灰度窄于人群或缺失工件；在独立报告目录经固定清单文件完成外发专项审查并持久化授权时快照，执行前核对零漂移，任一绑定证据含 `release-opinion.md` 变化即令旧授权失效）；**不依赖功能发布的独立产品周期实验触达**沿用 [product-mode.md](references/modes/product-mode.md) 周期操作者授权路径；误发事故止损与授权补偿按 `review-mode.md` Track B 独立核验。
 
 ## Step 5 — state.yaml & gates (`QA 过程监督 ≠ QC 产物检验`)
 

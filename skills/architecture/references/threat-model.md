@@ -51,6 +51,14 @@ Apply when the change collects, exports, logs or retains personal data.
 - State the retention period and the deletion or anonymization path. When an immutable audit log must keep a fact the privacy rule says to delete, record the conflict, who decides, and the chosen rule. Do not silently keep or drop the field.
 - Redact personal data in logs, screenshots and error examples. Evidence samples use stand-in values.
 
+## Attributable tamper-evident security audit
+
+Apply during `shape/contract` or conditional `shape/security-review` whenever the change touches login/session events, permission or role changes, or sensitive data export; skip when none of those surfaces apply.
+
+- **Pre-implementation `[SEC-n]` obligation:** `architect` must register an independent `[SEC-n]` audit control in `02-shape/contract.md` or the conditional `02-shape/security-review.md` delta specifying: (1) required attributable fields (`actor`, `action`, `target`, `result`, `timestamp`, and applicable `trace_id`/source); (2) tamper-evidence and identity isolation — an append-only/immutable write channel or isolated audit store where the ordinary app runtime identity cannot `UPDATE`, `DELETE`, or overwrite committed audit records (aligned with the 4-identity least-privilege audit above); (3) implementation owner (`backend`/`dba`), verification owner (`qa`/`sre`), and evidence landing paths (`03-impl/*-evidence.md`, `04-verify/coverage.md` §1e, `06-deliver/readiness.md`); and (4) an explicit rule that ordinary `INFO` diagnostic logs never substitute for `[SEC-n]` security audit.
+- **Dual-branch anchoring (`NOSEC`) & SSOT:** when the `[SEC-n]` control definition lives in the `02-shape/security-review.md` delta, `02-shape/contract.md` must keep the literal `[SEC-n]` anchor plus the unique versioned reference to `02-shape/security-review.md` (satisfying the `q_security: yes` `NOSEC` gate while maintaining the full control text in one place with zero duplication).
+- **Cross-role handoff binding:** when dispatching `backend/implement/T-<n>` (v3), `qa/verify/risk-based-tests` (v3), applicable `architect/verify/conformance` (mandatory v3), and `sre/deliver/prepare` (v3), the manager binds the authoritative `02-shape/contract.md` and conditional `02-shape/security-review.md` via `supporting_inputs` (plus `04-verify/coverage.md` and raw audit receipts for `conformance`), while `conformance` binds version-2 execution evidence JSON to `verification_records` via `required_checks` + `check_records`.
+
 ## Dependencies and supply chain
 
 Apply when a new external dependency or vendor lock is introduced.

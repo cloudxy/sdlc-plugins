@@ -45,7 +45,7 @@
 
 ## 4. 可执行契约锁定（Executable Contract Lock）与交付清单
 
-> **契约先行铁律**：将机器可读契约文件（`OpenAPI` / `JSON Schema` / `Protobuf`）提交进 Git 作为可执行 SSOT——先改契约文件 → 重新生成前端 TS 类型/Mock 与跑后端契约测试（及 `scripts/check-contract.py` lint/破坏性检查）→ 再改业务代码；新增保持向后兼容，删改字段走新版本或 `expand-contract`。
+> **契约先行与实现前必经校验铁律**：将机器可读契约文件（`OpenAPI` / `JSON Schema` / `Protobuf`）提交进 Git 作为可执行 SSOT——先改契约文件 → 重新生成前端 TS 类型/Mock 与跑后端/消费者契约测试 → 再改业务代码；新增保持向后兼容，删改字段走新版本或 `expand-contract`。受影响适用 OpenAPI 3.x / Swagger 2.0 HTTP 契约**必须**启用并核验 `extra_gates: [contract]`（`scripts/check-contract.py` + 同目录 `<stem>.baseline<suffix>` 自动基线，注明 Swagger 2.0 不查既有 `body` 对象内新增必填属性且不查悬空 `$ref`），遗漏配置或校验失败阻断契约锁定与开放依赖实现；纯非 HTTP 机器契约（JSON Schema / Protobuf / 事件）不得派入 `check-contract.py`，须通过各自原生校验器 + 消费者兼容测试；混合变更两条路径各自满足。
 > **API / 鉴权 / 版本 / 限流总纲**：<鉴权主体解析、版本承载策略、全局与租户级限流配额；无接口变更标 N/A>。
 
 <按变化引用上下文、容器、时序、信任边界 SVG 视图（派生自本契约，规则见 `references/diagrams.md`）。所有新输出须列入 packet：>
@@ -66,7 +66,7 @@
 
 - **分层与禁止过度 Mock 边界**：
   - **单测（Unit）**：纯领域规则、边界解析器与非平凡算法（纯内存输入，零网络/DB）；
-  - **契约测试（Contract）**：以 Git 内 `OpenAPI / JSON Schema / Protobuf` 为唯一准绳，双端核验真实序列化产物与生成 Mock 一致（`scripts/check-contract.py`）；
+  - **契约测试（Contract）**：以 Git 内 `OpenAPI / JSON Schema / Protobuf` 为唯一准绳，双端核验真实序列化产物、生成 Mock 与各受支持旧版消费者兼容行为一致（受影响适用 OpenAPI 3.x / Swagger 2.0 HTTP 契约必经 `extra_gates: [contract]` / `scripts/check-contract.py`；纯非 HTTP 机器契约走原生校验器 + 消费者契约测试；混合变更双轨各自满足）；
   - **集成测试（Integration）**：真实目标方言 DB / 事务 / 索引 / 权限过滤与三态恢复（**严禁 Mock 自己拥有的数据库或 SQL 方言**）；
   - **允许 Mock 的唯一边界**：仅限不可控外部第三方网关（支付/短信/外部 LLM 等），且须覆盖成功、明确拒绝与读超时 `In-Doubt` 三态桩。
 

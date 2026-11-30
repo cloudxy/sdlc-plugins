@@ -8,7 +8,10 @@
 
 1. **同源双轨并行**：契约文件锁定入库后，`frontend` 直接生成 TypeScript 类型与契约 Mock 并行开发界面，`backend` 跑契约一致性测试（Contract Test）验证真实 Handler 输出；Markdown 文档（`api-contract.md`）仅补充业务语义、三态恢复与演进策略，严禁手抄第二份字段表（DIE）。
 2. **契约先行修改纪律（Contract-First Edit Discipline）**：**先改契约文件 → 重新生成类型与跑契约测试 → 再改业务代码；新增向后兼容，删改字段走新版本或 expand-contract**。严禁开发私自改接口字段后再倒补文档。
-3. **门禁校验**：通过 `skills/architecture/scripts/check-contract.py`（项目在 `sdlc.config.yaml` 开启 `extra_gates: [contract]` 与 `contract_spec`）在阶段门禁与 CI 自动拦截契约语法缺陷、悬空引用与未走版本演进的破坏性变更。
+3. **实现前必经契约门禁与三类校验分轨**：
+   - **受影响且适用的 Git 内 OpenAPI 3.x / Swagger 2.0 HTTP 契约（必须启用并核验，绝非可选）**：经理在宣称契约锁定并开放依赖实现前，**必须**在项目 `sdlc.config.yaml` 启用 `extra_gates: [contract]` 并配置 `contract_spec`，运行并核验 `scripts/check-sdlc.sh`（执行 `skills/architecture/scripts/check-contract.py`，退出码 `0`）；若省略 `extra_gates: [contract]`、`contract_spec` 缺失或 `check-contract.py` 失败，**均不得宣称契约锁定或开放依赖实现**。精确检查边界：`check-contract.py` 仅对 **OpenAPI 3.x / Swagger 2.0 HTTP 契约（JSON 与块状 YAML）** 执行版本字段存在检查、非空路径与有限响应键声明检查（2xx 及 4xx/5xx/default），以及提供基线时的部分破坏性差异检查（删端点、删 2xx 响应属性；必填请求输入按实现区分：**OpenAPI 3.x 查参数变为 `required: true` 及 `requestBody` 对象新增必填属性，Swagger 2.0 仅查参数本身变为 `required: true`、不查已有 `body` 参数对象内新增必填属性**）——阶段门禁（`check-sdlc.sh`）自动查找同目录 `<stem>.baseline<suffix>`（如 `openapi.yaml` 仅匹配 `openapi.baseline.yaml`），独立 CLI 仅当单规范文件（`len(specs) == 1`）时支持显式 `--baseline`；**不校验悬空 `$ref` 或非 HTTP 契约**。
+   - **纯非 HTTP 机器契约（独立 JSON Schema / Protobuf / 事件等）**：**不得派入 `extra_gates: [contract]` / `check-contract.py`**；开放依赖实现前须通过各自原生校验器（如 `jsonschema`/`ajv`/`buf`/`protoc`，退出码 `0`）锁定契约并结合后端与各受支持版本的定向消费者契约测试闭环兼容验证。
+   - **混合契约变更（同变更同时含适用 HTTP 与非 HTTP 契约）**：两条验证路径各自独立满足、互不替代；任一分支遗漏配置、未运行或失败，均不得宣称契约锁定或开放依赖该未锁定契约的实现任务。
 
 ## 核心原则：边界解析、消除非法状态与读写分离
 
@@ -119,6 +122,16 @@
 
 **字段并存是最常用也最省事的**，配合弃用期（在响应头或文档标注 `Deprecated`，给出下线日期）。
 
+#### 消费端宽容边界（发送保守、接收按契约分流）
+
+响应对象与枚举须在契约中显式标注字段级可扩展性（`开放前向扩展` vs `封闭/决策关键`）、适用版本窗（如 `N-1 / N-2`）及消费端处理语义；面对未知字段、未知枚举或畸形数据时，严格按以下三类优先级分流（安全/账本优先失败关闭）：
+
+1. **① 安全、权限或资金/账本语义未知（最高优先）**：鉴权/权限状态、租户归属、资金清结算/账本状态出现未知值时，无论位于响应还是事件，一律**失败关闭（fail-closed）**、拒绝推进业务状态并记录日志/告警，严禁宽容放行。
+2. **② 契约明示开放前向扩展的响应字段与展示枚举（`N-1 / N-2` 窗口内）**：旧版消费者忽略未知扩展字段、对明示开放的未知展示枚举走显式 `default` 安全回退并记录可观测日志/计数，不得崩溃或因严格解码器拒收合法响应。
+3. **③ 当前版本真实契约违约（严格区分请求/输入端与响应端，按接口类型采用原生拒绝语义）**：
+   - **服务端/接收端收到非法输入**（缺必填字段、类型/单位错误或非法枚举）：确定性拒绝且**零业务状态写入**（严禁静默修正或补默认值）——**HTTP 接口**返回 `400`/`422` 及稳定 `code`；**非 HTTP 接口（CLI / SDK / IPC / Protobuf·gRPC / 事件消费）**采用其原生确定性错误或拒绝约定（如 CLI 退出码 `2` + `stderr`、类型化异常 / `INVALID_ARGUMENT`、IPC 错误信封或事件拒收进 DLQ）。
+   - **消费端收到上游坏响应**（封闭字段未知值、缺必填响应字段或类型/单位错误）：显式进入可控错误分支并记日志，严禁静默吞错或把坏数据当有效值流转。
+
 ## 事件契约
 
 事件比 API 更容易出问题，因为生产方看不到消费方。**四件事必须写明**：
@@ -193,7 +206,7 @@ producer_guarantees:
 ## CLI / SDK 与本地桥接契约（适用时）
 
 - **CLI 契约**：标准输出 `stdout` 在 `--json` 模式下仅输出符合 schema 的纯机器可读结构；进度条、告警与诊断日志一律走 `stderr`；固定退出码语义（如 `0` 成功、`1` 业务/运行失败、`2` 参数/用法错误）；支持非交互无 TTY 环境（`--no-input`）与零副作用预演（`--dry-run`）。
-- **SDK 与 N-2 兼容契约**：显式实例化配置（严禁模块级全局鉴权态污染多租户调用），注入超时与退避策略，暴露类型化异常层级（携带 `code`、`retryable`、`trace_id`），对未知新增响应字段与枚举保持前向容忍（满足客户端/固件异步升级的 `N-2` 兼容窗口）。
+- **SDK 与 N-2 兼容契约**：显式实例化配置（严禁模块级全局鉴权态污染多租户调用），注入超时与退避策略，暴露类型化异常层级（携带 `code`、`retryable`、`trace_id`），并严格遵循上文 §⑥「消费端宽容边界」：仅对契约明示开放扩展的响应字段与展示枚举保持前向容忍（满足客户端/固件异步升级的 `N-2` 兼容窗口），安全/账本未知必须失败关闭（fail-closed），封闭字段违约与类型/单位错误必须显式报错。
 - **IPC / JSBridge / Deep Link**：将渲染进程、WebView 与外部 URI 视为不可信输入，契约显式列出命令白名单、来源校验与规范化路径边界（禁 `../` 越界）。
 
 ## 数据契约（给 dba）
@@ -217,12 +230,12 @@ producer_guarantees:
 
 ## 契约评审清单
 
-- [ ] **可执行契约锁定**：机器可读契约（`OpenAPI / JSON Schema / Protobuf`）已提交 Git 作为唯一事实源，遵守「先改契约 → 重生类型与跑契约测试 → 再改业务代码」，并通过 `scripts/check-contract.py` 校验
+- [ ] **可执行契约锁定与实现前必经校验**：机器可读契约（`OpenAPI / JSON Schema / Protobuf`）已提交 Git 作为唯一事实源，遵守「先改契约 → 重生类型与跑契约测试 → 再改业务代码」；受影响适用 OpenAPI 3.x / Swagger 2.0 HTTP 契约**必须**启用并核验 `extra_gates: [contract]`（`skills/architecture/scripts/check-contract.py` + 同目录 `<stem>.baseline<suffix>` 自动基线，注明 OpenAPI 3.x 与 Swagger 2.0 `body` 必填属性检查差异），遗漏或失败阻断契约锁定与依赖实现；纯非 HTTP 机器契约不派入 `check-contract.py`，须走各自原生校验器 + 消费者契约测试；混合变更两条路径各自独立通过
 - [ ] 边界输入一次解析为窄类型/强标识；响应以可辨识联合消除冲突布尔/可空组合；`GET`/预检严格无副作用（CQS）
 - [ ] **返工源①（类型与单位）**：时间（`ISO-8601 UTC` vs epoch `s/ms`）、金额（`分/cents` 整数 vs 精确十进制，禁 float）、布尔（`true/false` 禁混 `0/1`）及单位后缀全部锁死
 - [ ] **返工源②（分页与排序）**：`0-based` vs `1-based` 页码（或 `cursor`）、默认/最大 `page_size`、默认排序已定；未知排序字段确定性返回 `400 INVALID_SORT_FIELD`
 - [ ] **返工源③（可区分错误码）**：`400/422` 携带稳定 `code` + `field`，与 `401/403` 鉴权、`409` 冲突、`429` `Retry-After`、`5xx`（必带 `trace_id`）清晰区分，前端零 `message` 分支
 - [ ] **返工源④（空值与删除幂等）**：集合永返 `[]` 不返 `null`；省略 vs `null` vs 默认值语义明确；`DELETE` 不存在的资源显式锁死为 `200/204` 幂等成功或 `404`，写超时 `In-Doubt` 恢复行为已定
-- [ ] 版本与 N-2 兼容策略已定；删改字段破坏性变更走新版本或 `expand-contract`
+- [ ] 版本与 N-2 兼容策略已定，响应对象与枚举已声明字段可扩展性及三类消费端宽容边界（安全/账本未知 fail-closed、明示开放扩展安全回退并记日志、真实违约按 HTTP `400/422` 或非 HTTP 原生错误确定性拒绝且零业务写入），并附各受支持版本旧版消费者的定向实证义务；删改字段破坏性变更走新版本或 `expand-contract`
 - [ ] 流式（SSE/WS）或 CLI/SDK/IPC 帧协议、中途错误帧与退出码已定（如适用）
 - [ ] 事件契约含投递语义、分区键、幂等键、聚合单调版本与 consumers 清单；给 `dba` 的是业务语义与约束，不是表结构

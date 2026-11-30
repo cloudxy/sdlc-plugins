@@ -5,10 +5,17 @@
 
 ## Snapshot
 
-> 经理在 spawn 前计算并写入；同一组 sha256 再审 = 跳过第二次 spawn（非用户强制）。
+> 经理在 spawn 前于报告工作目录生成固定清单 `review-manifest.md`（写入 `review_scope`、全部受审工件路径/sha256 与完整 `review_basis` 清单/摘要），以合法绝对路径经 v2 `inputs` 传入 reviewer，并在落盘本报告 `## Snapshot` 时原样复用同一清单内容（附 `manifest_path` 与 `manifest_sha256`）。仅当 `review_scope`、完整工件路径/sha256、完整 `review_basis` 清单/摘要及 `manifest_sha256` 全部一致且无未闭环的审中新增依据时，方可跳过重审（用户强制重审除外）；旧报告缺少清单绑定或任一项变化均禁止静默复用。
 
-- path: {相对 feature 的工件路径}
-  sha256: {hex}
+- manifest_path: {相对报告工作目录的固定清单路径，如 review-manifest.md}
+- manifest_sha256: {review-manifest.md 的 hex sha256}
+- review_scope: {审查目的与范围，如 pre-outreach-release-gate / copy-only-review / stage-review}
+- artifacts:
+    - path: {规范工件路径}
+      sha256: {hex}
+- review_basis:
+    - source: {plugin:<相对 PLUGIN_ROOT 路径> | project:<相对项目根路径> | profile:<project_profile 快照>}
+      sha256: {hex（或标准化值摘要）}
 
 ## FINDINGS
 

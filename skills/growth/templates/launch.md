@@ -1,8 +1,8 @@
 <!-- sdlc:unfilled — 写入本次的真实内容后删除本行；带这一行的文件在闸门里等于没交 -->
 # 上线触达计划 · <功能名>
 
-> 作者：growth 帽｜泳道：L3｜日期：<YYYY-MM-DD>｜依赖：qc 放行意见 · `accept-growth.md`（只用已核验说法）· sre 灰度阶段
-> 每个活动都是实验：目标指标、护栏、对照组、样本量、停止规则缺一不可。
+> 作者：growth 帽｜泳道：L3｜日期：<YYYY-MM-DD>｜候选版本：`<commit/version>`｜目标环境：`<预发 / 生产>`｜依赖：qc `release_ready` 放行意见（`06-deliver/release-opinion.md`）· `accept-growth.md`（只用已核验说法）· sre 实际开放批次（`06-deliver/readiness.md` 与 `06-deliver/checklist.md`）
+> 因果实验类触达 §4 必填目标指标、护栏、对照组、MDE 与样本量、停止规则；非实验性发布告知 §4 可标 `N/A + 理由`，适用护栏、§6 误发止损与 §8 复盘安排必填。
 
 ## 1. 目标
 
@@ -46,6 +46,19 @@
 | 灰度 5% | 仅站内触发式 | 任一告警 / 回滚 |
 | 全量 | 邮件 / Push 批次 | 护栏越线 |
 
+### 误发止损、四态核对与分轨授权补偿预案
+
+> 计划文件不授予外发、改配置或补偿执行权限，纯计划阶段外部调用次数为 `0`；实际申请与执行外发须满足 [review-mode.md](../../sdlc/references/modes/review-mode.md) Track A（核验目标环境 `release_ready` 意见与 SRE `06-deliver/checklist.md` `deployed` 已开放批次覆盖目标人群）。
+
+| 止损要素 | 计划定义 / 执行边界 |
+|---|---|
+| ① 触发信号 | <错人群 / 错文案 / 护栏越线 / SRE `readiness.md` 告警或回滚触发器> |
+| ② 执行人及权限核验 | <执行角色与责任人；引用 `01-define/ops-design.md` `kill-switch` 或明确独立停发入口；纯计划标“执行前核验”> |
+| ③ 停发窗口与中止回执凭据 | <未投递队列中止时限与清空/批次中止回执；外发前核验隔离演练回执，当批实操回执待执行后取证> |
+| ④ 四态范围核对（含 `In-Doubt`） | (1) 未投递队列：中止并留清空回执；(2) **受理未知（超时/回执丢失 `In-Doubt`）**：立停新增、凭原批次幂等身份向供应商对账、**严禁盲目重发**；(3) 供应商已受理送达未知：立停新增并拉取投递回执对账；(4) 已终态：区分已拒收/未送达 vs 已送达受影响集合 |
+| ⑤ 渠道可撤回性诚实声明 | <仅确认具备撤回能力的站内信可撤回；不支持撤回的站内信及**已送达短信、外部邮件、外部 Push 均不可撤回**> |
+| ⑥ 事故补偿范围与独立审批路径 | <误发触发后走 `review-mode.md` **Track B**：保持原批次持续停发，凭事故记录、受影响集合与独立审批授权执行补偿及 `ops` 协同；原候选已回滚或 QC 改判不放行不阻断获授权补偿> |
+
 ## 7. 增长回路（如有）
 
 | 回路 | 步骤 | 每步事件 | 关键指标 |
@@ -53,6 +66,10 @@
 
 ## 8. 复盘安排
 
-| 时间 | 内容 | 负责人 |
-|---|---|---|
-| 上线 +<n> 天 | 实验读数、护栏检查，结果写入 product `growth.md` 实验记录 | analyst + growth |
+> 外发前本节仅登记上线后复盘安排、任务负责人、观察时点与归档路径（严禁在外发前填写未发生的合成读数；保持本计划文件只读）。
+
+| 活动类型 | 观察时点 | 复盘任务链、回写边界与归档路径 | 负责人 |
+|---|---|---|---|
+| 因果实验（功能独立发后） | 上线 +<n> 天（满观察窗） | `analyst/retro/readout`（写 `07-retro/retro.md`）→ `growth/product/bootstrap`（仅写 `<product_root>/growth.md` §7 并返带 `07-retro/retro.md` 读数引用的 delta 行）→ 经理写 `product-delta.md` 与 `CHANGELOG.md`（保留引用） | analyst + growth + manager |
+| 因果实验（纳入产品周期） | 周期结束满观察窗 | `analyst/cycle/readout`（写 `<cycle_dir>/outputs/readout.md`）→ `growth/cycle/experiments`（产出引用 `outputs/readout.md` 的 `<cycle_dir>/outputs/experiments.md`、更新 `<product_root>/growth.md` §7 并返带读数引用 delta 行）→ 经理追加 `CHANGELOG.md`（保留引用） | analyst + growth + manager |
+| 非实验性发布告知 | 上线执行后 +<n> 天 | 归档实际触达范围、适用护栏读数与异常/止损处置至 `07-retro/retro.md`（若调度 `analyst`）或 `<feature_dir>/07-retro/launch-delivery-record.md`（不覆写 `launch.md`，不写入 `<product_root>/growth.md` 实验表） | analyst 或 growth/manager |

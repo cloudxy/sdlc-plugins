@@ -3,7 +3,7 @@
 
 > canonical 可执行契约文件（Git SSOT）：`<openapi.yaml / *.schema.json / *.proto>@<version>`｜状态/授权：<record>｜上游：<spec@revision + FR/NFR IDs>
 > 消费方及兼容范围：<backend / frontend（生成 TS 类型 + Mock）/ CLI / SDK / 外部客户 / qa（注意 N-2 兼容要求）>
-> **契约先行纪律（Contract-First）**：先改 Git 内机器可读契约文件 → 重新生成前端 TS 类型/Mock 并跑后端契约测试与 `scripts/check-contract.py`（`extra_gates: [contract]`）→ 再改业务代码；新增向后兼容，删改字段走新版本或 `expand-contract`。本文件仅记录业务语义增量与恢复协议，严禁手抄第二份易漂移的字段表（DIE）。
+> **契约先行纪律（Contract-First）**：先改 Git 内机器可读契约文件 → 重新生成前端 TS 类型/Mock 并跑后端/消费者契约测试 → 再改业务代码；新增向后兼容，删改字段走新版本或 `expand-contract`。受影响适用 **OpenAPI 3.x / Swagger 2.0 HTTP 契约**在开放依赖实现前**必须**启用并核验 `extra_gates: [contract]`（`scripts/check-contract.py` + 同目录 `<stem>.baseline<suffix>` 自动基线或单文件 CLI `--baseline`；OpenAPI 3.x 检查 `requestBody` 必填属性而 Swagger 2.0 仅查参数本身 `required: true` 且不查悬空 `$ref`），遗漏或失败不得宣称契约锁定；纯非 HTTP 机器契约（JSON Schema / Protobuf / 事件）不得派入 `check-contract.py`，须走各自原生校验器 + 消费者兼容测试；混合变更两条路径各自满足。本文件仅记录业务语义增量与恢复协议，严禁手抄第二份易漂移的字段表（DIE）。
 
 使用项目现有协议与错误规范并引用其版本；以下异步导出例仅展示契约完整性，业务批准异步后才采用。方法唯一来源：`references/contract-design.md`。
 
