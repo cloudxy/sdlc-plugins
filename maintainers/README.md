@@ -15,20 +15,22 @@
 
 - [角色源文件](../agent-sources/profiles/README.md)：身份、风格与共享行为的编译入口。
 - [上游原件](../vendor/README.md)：锁文件、安装与引用边界。
+- [测试目录索引](../tests/README.md)：按职责域划分的定向测试归属（`runtime/`、`gates/`、`evals/`、`packaging/` 与共享 `fixtures/`）。
+- **目录与文件归属规范（禁止平铺堆积）**：严禁将不同职责的脚本、测试或参考文档平铺堆在单一目录；须按内容与职责划分到清晰的语义子目录（`tests/` 与 `scripts/` 域结构对称，`skills/sdlc/references/` 按 `protocol/`、`modes/`、`routing/`、`platform/` 归属），并在增移文件时同步更新路径、CI 映射与索引文档。
 - 私人维护记录（`archive/`、`out-of-scope/`、`method-changes/`、`private/`）均已纳入 `.gitignore`，仅保存在本机工作区，不随公开仓库分发；公开克隆或 CI 仅核验 `method-baseline.json` 与 `gate-provenance.json`。
 
-**只允许运行受改动影响的定向检查与测试，严禁执行全量测试**（禁止默认遍历 `tests/test_*.py` 或无差别重复跑全套测试，避免浪费时间）；方法台账登记在健康检查前完成：
+**只允许运行受改动影响的定向检查与测试，严禁执行全量测试**（禁止默认遍历 `tests/**/test_*.py` 或无差别重复跑全套测试，避免浪费时间）；方法台账登记在健康检查前完成：
 
 ```bash
 # 1. 结构、技能、角色、注册表、宿主或方法台账改动时运行健康门禁：
 bash scripts/health-check.sh
 
 # 2. 仅当改动对应 Python 模块或规则实现时，定向运行受影响的那一个/几个测试文件：
-python3 tests/test_<affected>.py
+python3 tests/<domain>/test_<affected>.py
 
 # 3. 仅当修改 scripts/check-sdlc.sh 或其直接依赖的阶段闸门逻辑时运行（含 locale 校验）：
-bash tests/test-check-sdlc.sh
-LC_ALL=zh_CN.UTF-8 /bin/bash tests/test-check-sdlc.sh
+bash tests/gates/test-check-sdlc.sh
+LC_ALL=zh_CN.UTF-8 /bin/bash tests/gates/test-check-sdlc.sh
 ```
 
 修改注册表或宿主源后用 `python3 scripts/workflow.py render` 更新生成物；修改角色源后用 `python3 scripts/render-role-agents.py` 更新角色。技能修改还需下述场景评测；脚本检查不能替代它。
@@ -53,7 +55,7 @@ LC_ALL=zh_CN.UTF-8 /bin/bash tests/test-check-sdlc.sh
 ## 闸门的增加与退役
 
 - **新增闸门标签：** 同一个改动里要做三件事：
-  - 在 `tests/test-check-sdlc.sh` 加一条会让它出现的夹具（`assert_tag`）；
+  - 在 `tests/gates/test-check-sdlc.sh` 加一条会让它出现的夹具（`assert_tag`）；
   - 运行 `python3 scripts/gates/gate_catalog.py seed-origins`，记录来历；
   - 在 `gate-provenance.json` 里写明它的维护或运行成本。
 

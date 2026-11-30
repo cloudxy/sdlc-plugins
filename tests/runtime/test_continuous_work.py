@@ -2,7 +2,7 @@
 """Continuous-work scenarios using real protocol records, files and process locks."""
 import sys as _sys
 from pathlib import Path as _Path
-_SCRIPTS_DIR = str(_Path(__file__).resolve().parents[1] / 'scripts')  # _SDLC_SCRIPTS_PATH
+_SCRIPTS_DIR = str(_Path(__file__).resolve().parents[2] / 'scripts')  # _SDLC_SCRIPTS_PATH
 if _SCRIPTS_DIR not in _sys.path:
     _sys.path.insert(0, _SCRIPTS_DIR)
 
@@ -388,7 +388,7 @@ print(json.dumps({"job_id":"job-1","status":"submitted" if mode=="start" else "s
 
     def test_cli_rejects_unknown_request_fields(self):
         f = self.fixture(); args = f.put(f.home/'request.json', json.dumps({'roots':[str(f.root)], 'silently_skip_errors':True}))
-        run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / 'scripts' / 'workflow.py'), 'continuous', 'project-ready', '--request', str(args)],
+        run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[2] / 'scripts' / 'workflow.py'), 'continuous', 'project-ready', '--request', str(args)],
                              capture_output=True, text=True)
         self.assertEqual(run.returncode, 2)
         self.assertIn('unexpected keyword', run.stderr)
@@ -475,7 +475,7 @@ print(json.dumps({"job_id":"job-1","status":"submitted" if mode=="start" else "s
         f.response()
         for feature, *_ in workers: f.put(feature / '01-define/spec.md', 'Independent proposal from ' + feature.parent.parent.name + '\n')
         # Two OS processes collect their own workspace results concurrently.
-        cli = [sys.executable, str(Path(__file__).resolve().parents[1] / 'scripts' / 'workflow.py'), 'record', '--return', str(f.return_path), '--run']
+        cli = [sys.executable, str(Path(__file__).resolve().parents[2] / 'scripts' / 'workflow.py'), 'record', '--return', str(f.return_path), '--run']
         procs = [subprocess.Popen(cli + [run['manifest']], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for run in runs]
         for proc in procs:
             out, err = proc.communicate(timeout=120); self.assertEqual(proc.returncode, 0, err)

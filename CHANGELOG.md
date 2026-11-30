@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- 工程与交付方法增强（C1–C3）：补齐**结构化脱敏日志与全链路审计链**（`architecture/threat-model.md`、`impl-evidence/api.md`、`debug`、`deliver/monitoring.md`、`release-gate/role-quality.md`）、**契约容错边界与 N-1 扩展-收缩验证**（`architecture/contract-design.md`、`schema/SKILL.md`、`impl-evidence/api.md`、`tdd/SKILL.md`、`coverage-matrix/case-derivation.md`、`deliver/rollback.md`）以及**发布前误投止损与 Track A/B 发布门禁**（`prd-gwt/validation.md`、`growth`、`ops`、`deliver/release-plan.md`、`release-gate/SKILL.md`、`retro/SKILL.md`）。
+- `tests/` 目录按职责域重组与目录归属原则固化：将 21 个测试脚本按与 `scripts/` 对称的职责域拆分为 `tests/runtime/`、`tests/gates/`、`tests/evals/`、`tests/packaging/`（共享夹具保留于 `tests/fixtures/`）并新增 `tests/README.md`；同步更新 `scripts/gates/gate_catalog.py`、`.github/workflows/self-check.yml`、`README.md`、`AGENTS.md`、`maintainers/README.md` 及 `docs/assets/*.svg` 过时路径引用；将「目录与文件归属规范（禁止平铺堆积）」固化进 `architecture/references/boundary-derivation.md`、`coverage-matrix/references/test-layering.md` 与 `findings/SKILL.md` 第 10 维审查。
+- README 与使用指南对齐 `v4.10.0`：同步 27 个技能、77 个任务合同、零配置引导与确定性路由、C1–C3 工程与发布门禁以及定向测试新路径。
 - 使用指南、README 与最小样例说明对齐当前仓库：9 个行业原型、6 个 `traits`、交接退出条件、10 维审查、过程监督 `ESCAPEQA` 和可选 `extra_gates`。4.9.0 条目中的画像字段与 traits 数量改为与 `skills/sdlc/references/routing/industry-playbooks.md` 一致。
 - 最小样例覆盖矩阵补上契约里的 `[SEC-1]`。`check-sdlc.sh --require` 在该功能目录上退出码为 0。闸门报表数据行为 65。
 - 执行效率与写入审计加固：`SKIP_DIRS`/`SKIP_FILES` 过滤 IDE/OS 元数据噪音，新增 `workflow.py ensure-ignore` 与 `seal` 的 `dispatch_snippet`，固化单帽单轮机械检查、等待期禁副作用与独立返工上下文规则。

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys as _sys
 from pathlib import Path as _Path
-_SCRIPTS_DIR = str(_Path(__file__).resolve().parents[1] / 'scripts')  # _SDLC_SCRIPTS_PATH
+_SCRIPTS_DIR = str(_Path(__file__).resolve().parents[2] / 'scripts')  # _SDLC_SCRIPTS_PATH
 if _SCRIPTS_DIR not in _sys.path:
     _sys.path.insert(0, _SCRIPTS_DIR)
 
@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / 'scripts' / 'gates' / 'gate_catalog.py'
 sys.path.insert(0, str(ROOT / 'scripts'))
 from gates import gate_catalog  # noqa: E402
@@ -24,13 +24,14 @@ from gates import gate_catalog  # noqa: E402
 class CatalogTests(unittest.TestCase):
     def make(self, d: Path, provenance: dict):
         (d / 'scripts').mkdir(parents=True)
-        (d / 'tests').mkdir(parents=True)
+        (d / 'tests' / 'gates').mkdir(parents=True)
+        (d / 'tests' / 'runtime').mkdir(parents=True)
         (d / 'maintainers').mkdir()
         (d / 'scripts' / 'check-sdlc.sh').write_text(
             'red ALPHA "x"\nred BETA "y"\nneed_images "$f" GAMMA "z"\n', encoding='utf-8')
         (d / 'scripts' / 'workflow.py').write_text('bad("DELTA", "w")\nrows.append(("error", "EPSILON", "v"))\n')
-        (d / 'tests' / 'test-check-sdlc.sh').write_text('assert_tag ALPHA\nassert_tag SDLC-GAMMA\n', encoding='utf-8')
-        (d / 'tests' / 'test_workflow.py').write_text('self.assertIn("DELTA", codes)\n')
+        (d / 'tests' / 'gates' / 'test-check-sdlc.sh').write_text('assert_tag ALPHA\nassert_tag SDLC-GAMMA\n', encoding='utf-8')
+        (d / 'tests' / 'runtime' / 'test_workflow.py').write_text('self.assertIn("DELTA", codes)\n')
         (d / 'maintainers' / 'gate-provenance.json').write_text(json.dumps(provenance))
 
     def test_lists_tags_without_fixture_or_origin(self):

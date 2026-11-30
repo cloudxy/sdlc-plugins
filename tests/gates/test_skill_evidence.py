@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import sys as _sys
 from pathlib import Path as _Path
-_SCRIPTS_DIR = str(_Path(__file__).resolve().parents[1] / 'scripts')  # _SDLC_SCRIPTS_PATH
+_SCRIPTS_DIR = str(_Path(__file__).resolve().parents[2] / 'scripts')  # _SDLC_SCRIPTS_PATH
 if _SCRIPTS_DIR not in _sys.path:
     _sys.path.insert(0, _SCRIPTS_DIR)
 
@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from gates.check_research_sources import has_source
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("explain", ROOT / "skills/schema/scripts/check-explain.py")
 explain = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(explain)

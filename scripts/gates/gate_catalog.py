@@ -8,8 +8,8 @@
                                      whose diff introduces the tag; review_by = added + 182 days)
 
 Tags come from scripts/check-sdlc.sh (`red TAG`, tags handed to need_images) and scripts/workflow.py
-(`bad("TAG"`, `("error", "TAG"`). Fixtures are `assert_tag TAG` in tests/test-check-sdlc.sh and assert lines
-naming the tag in tests/test_workflow.py. Origins live in maintainers/gate-provenance.json.
+(`bad("TAG"`, `("error", "TAG"`). Fixtures are `assert_tag TAG` in tests/gates/test-check-sdlc.sh and assert lines
+naming the tag in tests/runtime/test_workflow.py. Origins live in maintainers/gate-provenance.json.
 
 A tag is a retirement candidate only when all hold: its review is due, no escape is linked to it during the
 observation window, it has a stated cost, and removing it lowers no security, data-correctness or release
@@ -58,8 +58,8 @@ def gate_tags(root: Path) -> dict[str, str]:
 
 def fixture_tags(root: Path) -> set[str]:
     found = {re.sub(r'^SDLC-', '', t.strip('\'"'))
-             for t in re.findall(r'assert_tag\s+(\S+)', _read(root, 'tests/test-check-sdlc.sh'))}
-    for line in _read(root, 'tests/test_workflow.py').splitlines():
+             for t in re.findall(r'assert_tag\s+(\S+)', _read(root, 'tests/gates/test-check-sdlc.sh'))}
+    for line in _read(root, 'tests/runtime/test_workflow.py').splitlines():
         if 'assert' in line:
             found |= set(re.findall(r'["\']([A-Z][A-Z0-9-]{2,})["\']', line))
     return found

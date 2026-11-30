@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys as _sys
 from pathlib import Path as _Path
-_SCRIPTS_DIR = str(_Path(__file__).resolve().parents[1] / 'scripts')  # _SDLC_SCRIPTS_PATH
+_SCRIPTS_DIR = str(_Path(__file__).resolve().parents[2] / 'scripts')  # _SDLC_SCRIPTS_PATH
 if _SCRIPTS_DIR not in _sys.path:
     _sys.path.insert(0, _SCRIPTS_DIR)
 
@@ -18,7 +18,7 @@ import time
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / 'scripts' / 'evals' / 'behavior_smoke.py'
 FAKE = ROOT / 'tests' / 'fixtures' / 'fake-claude.sh'
 

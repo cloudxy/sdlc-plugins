@@ -2,7 +2,7 @@
 """Behavioral tests for shared contracts and task boundaries; no model/network calls."""
 import sys as _sys
 from pathlib import Path as _Path
-_SCRIPTS_DIR = str(_Path(__file__).resolve().parents[1] / 'scripts')  # _SDLC_SCRIPTS_PATH
+_SCRIPTS_DIR = str(_Path(__file__).resolve().parents[2] / 'scripts')  # _SDLC_SCRIPTS_PATH
 if _SCRIPTS_DIR not in _sys.path:
     _sys.path.insert(0, _SCRIPTS_DIR)
 

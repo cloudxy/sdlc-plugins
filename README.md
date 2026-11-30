@@ -1,10 +1,10 @@
 # sdlc-workflow
 
-多宿主软件交付工作流插件 · v4.9.1 · MIT
+多宿主软件交付工作流插件 · v4.10.0 · MIT
 
 把需求澄清、设计、实现、验证和交付组织成有范围、有证据、可恢复的工作。既可以完成一个功能，也可以只打磨需求、确认原型、定位问题或修复缺陷。经理会话选择任务并派单，专业角色产出工件，脚本检查与独立审查核验结果。
 
-当前仓库登记 **5 个宿主适配、9 个入口、26 个技能、19 个角色、73 个任务合同、65 个闸门标签**。版本与宿主设置以 [adapters/hosts.json](adapters/hosts.json) 为准，任务与权限以 [workflow/registry.json](workflow/registry.json) 为准，闸门来历以 [maintainers/gate-provenance.json](maintainers/gate-provenance.json) 为准。
+当前仓库登记 **5 个宿主适配、9 个入口、27 个技能、19 个角色、77 个任务合同、65 个闸门标签**。版本与宿主设置以 [adapters/hosts.json](adapters/hosts.json) 为准，任务与权限以 [workflow/registry.json](workflow/registry.json) 为准，闸门来历以 [maintainers/gate-provenance.json](maintainers/gate-provenance.json) 为准。
 
 ## 从哪里开始
 
@@ -21,11 +21,12 @@
 
 ## 能做什么
 
+- **零配置起步与确定性路由**：`workflow.py bootstrap` 自动探测技术栈并幂等写入本地 `.git/info/exclude`（不污染 `.gitignore`），`workflow.py route` 提供可解释的自然语言分流与轻/严派单模式（`dispatch --mode light|strict`），非 UI/只读任务免配置直接开工。
 - **需求共创**：从具体经历、例子、草图和按需调研开始，区分事实、假设与决定；复用已经明确的需求和授权。
 - **按目标交付**：记录项目画像与 `delivery_goal`，可以停在方案交接、本地验证、发布就绪或实际部署。
-- **设计与工程衔接**：会影响范围的技术可行性提前检查；最终原型先于架构合同，前端按锁定契约生成类型并移植已验收的原型代码，按用户旅程切片后在真实后端联调。架构、Schema、实现与审查共用同一组设计原则：深模块与低耦合、边界解析与非法状态不可表示、纯函数内核、在途多版本共存、三态外部副作用、全链路有界与褐变降级、守恒与蜕变预言、`UI = f(State)`、配对指标护栏。
+- **设计与工程衔接**：会影响范围的技术可行性提前检查；最终原型先于架构合同，前端按锁定契约生成类型并移植已验收的原型代码，按用户旅程切片后在真实后端联调。架构、Schema、实现与审查共用同一组设计原则：深模块与低耦合、目录与文件按职责域归属（禁平铺堆积）、边界解析与非法状态不可表示、纯函数内核、结构化脱敏日志与全链路审计链、在途多版本共存与契约容错边界、三态外部副作用、全链路有界与褐变降级、守恒与蜕变预言、`UI = f(State)`、配对指标护栏。
 - **行业化 SOP 路由**：`sdlc.config.yaml` 的 `profile` 选定 1 个行业原型，并可叠加 `multi-tenant`、`payments`、`ai-enabled`、`realtime`、`offline-first`、`regulated`。九个原型是 `b2b-saas`、`fintech-ledger`、`ecommerce-marketplace`、`consumer-social`、`ai-agentic`、`aigc-workbench`、`data-crawler`、`regulated-compliance`、`client-iot-localfirst`。未填写时配置体检只打印 `[推断]`，日常局部工作继续；资金账本、多租户鉴权、对外 AI、合规隐私或不可逆客户端发布碰到未确认画像时，开泳道前会请你确认。角色只读自己职能对应的规程，见[行业路由](skills/sdlc/references/routing/industry-playbooks.md)。
-- **交接退出条件**：信号、需求追溯、设计状态、可执行契约、采集回执、提测准入、发布与回滚、复盘前的数据链路，各自要满足退出条件才能交给下一站。可选 `extra_gates` 为 `layering`、`frontend`、`explain`、`contract`，按项目栈显式打开，默认不跑。
+- **交接退出条件与发布门禁**：信号、需求追溯、设计状态、可执行契约（含容错边界与扩展-收缩验证）、采集回执、提测准入、发布与回滚（含发布前误投止损清单与 Track A/B 发布门禁）、复盘前的数据链路，各自要满足退出条件才能交给下一站。可选 `extra_gates` 为 `layering`、`frontend`、`explain`、`contract`，按项目栈显式打开，默认不跑。
 - **验证与验收**：QA 做测试、覆盖矩阵和过程监督；PM、设计、增长分别验收运行中的构建；独立 reviewer 按 10 个维度只读审查，第 10 维核对架构与设计原则。QC 对当次产物给出有范围的放行意见，SRE 在授权后发布。带 `escape` 的缺陷在 `phase: Closed` 前要写上 `seam_fix` 与 `verified_by`，否则 `ESCAPEQA` 拦住关闭。
 - **持续工作**：同一项目的需求打磨、开发、诊断和数据作业可以按依赖推进，记录工件版本、影响范围、隔离工作区与任务认领。
 - **产品记忆**：长期策略、设计系统、架构、领域模型与指标保存在产品层；功能任务和产品周期持续回写。
@@ -60,7 +61,7 @@
 | Claude Code | 只改设置：`extraKnownMarketplaces` 登记 `directory` 源 `<PLUGIN_ROOT>`（项目设置可用相对路径，用户设置用绝对路径），`enabledPlugins` 打开 `sdlc-workflow@sdlc-workflow`；原地加载，不执行 install | `/sdlc` 等（重名时 `/sdlc-workflow:sdlc`） | 原生，清单显式列出 19 个 |
 | Grok | 符号链接：受信任项目的 `.grok/plugins/sdlc-workflow`（并在 `.grok/config.toml` 的 `[plugins].enabled` 列出），或 `~/.grok/plugins/sdlc-workflow`；也可用 `[plugins].paths`（读 `.grok-plugin/`） | `/sdlc` 等 | 原生 `sdlc-workflow:<角色>` |
 | Codex | `python3 <PLUGIN_ROOT>/scripts/link-codex.py --project <项目根>`：`<项目根>/.codex/skills/sdlc-workflow` 链到 `skills/`，角色 TOML 链进 `<项目根>/.codex/agents/`，只在该项目生效（与 `.claude/` 一样）；不带 `--project` 则使用 `$CODEX_HOME`（默认 `~/.codex/`），所有项目共用；`--check` 核对、`--remove` 撤销 | 无插件命令：用 `$` 或 `/skills` 选 `sdlc-workflow:sdlc`，在请求里写 `mode: product` 等，对照表见 [hosts.md](skills/sdlc/references/platform/hosts.md) | 支持 `agent_type` 的运行时可选 `sdlc-workflow-<角色>`；仅有 `task_name/message` 的运行时走角色提示词回退，审查须先确认有效只读父会话 |
-| Kimi Code | `python3 <PLUGIN_ROOT>/scripts/link-kimi.py --project <Git项目根>`：26 个技能目录和 19 个角色文件分别链接到 `.kimi-code/skills/`、`.kimi-code/agents/`；`--check` 核对、`--remove` 仅撤销归属链接 | 项目模式用 `/skill:sdlc mode: product …`；9 个入口的 skill + mode 对照见 `hosts.md` | 链接后为 `sdlc-workflow-<角色>`；reviewer/qc 只读工具，所有角色禁止嵌套派单 |
+| Kimi Code | `python3 <PLUGIN_ROOT>/scripts/link-kimi.py --project <Git项目根>`：27 个技能目录和 19 个角色文件分别链接到 `.kimi-code/skills/`、`.kimi-code/agents/`；`--check` 核对、`--remove` 仅撤销归属链接 | 项目模式用 `/skill:sdlc mode: product …`；9 个入口的 skill + mode 对照见 `hosts.md` | 链接后为 `sdlc-workflow-<角色>`；reviewer/qc 只读工具，所有角色禁止嵌套派单 |
 
 经符号链接调用脚本时（例如 `<仓库>/.agents/plugins/sdlc-workflow/scripts/link-codex.py`），链接会经过那条路径，便于统一由项目的插件中枢管理。各宿主的清单都由 `adapters/hosts.json` 生成（`python3 scripts/workflow.py render`），不要手改；`.kimi-plugin/`、`.codex-plugin/` 与 `.agents/plugins/marketplace.json` 只供对外分发，本机不用。宿主差异与实测依据见 `adapters/HOST-NOTES.md`。
 
@@ -166,7 +167,7 @@ python3 /path/to/sdlc-workflow/scripts/workflow.py trace FR-3 --feature /path/to
 | [agents/](agents/)、[commands/](commands/) | 生成的角色与入口，不手改 |
 | [adapters/](adapters/) | 宿主身份、工具设置、事实记录及生成角色 |
 | [scripts/](scripts/) | 顶层留 7 个稳定 CLI 入口；内部按职责分为 `runtime/`、`gates/`、`evals/`、`data/`、`packaging/`、`tools/`、`diagram/`、`image/`、`grok/` |
-| [tests/](tests/) | 独立测试目录（`test_*.py`、`test-check-sdlc.sh` 与 `fixtures/`） |
+| [tests/](tests/README.md) | 独立测试目录，按职责域与 `scripts/` 对称分为 `runtime/`、`gates/`、`evals/`、`packaging/` 与共享 `fixtures/`（禁止平铺堆积） |
 | [docs/](docs/) | 给使用者看的操作指南与 SVG 图示 |
 | [vendor/](vendor/README.md) | 上游锁文件与安装脚本；下载的原件不进版本库 |
 | [maintainers/](maintainers/README.md) | 维护指南、方法基线与闸门目录（私人归档与推导记录仅本机忽略） |
@@ -175,18 +176,18 @@ python3 /path/to/sdlc-workflow/scripts/workflow.py trace FR-3 --feature /path/to
 
 ## 维护与验证
 
-开始维护先读 [AGENTS.md](AGENTS.md) 和[维护者指南](maintainers/README.md)。**只允许对受改动影响的部分执行定向检查与测试，禁止执行全量测试**（不默认遍历全部 `tests/test_*.py`）：
+开始维护先读 [AGENTS.md](AGENTS.md) 和[维护者指南](maintainers/README.md)。目录须按职责域归属，禁止将脚本、测试或参考文档平铺堆积。**只允许对受改动影响的部分执行定向检查与测试，禁止执行全量测试**（不默认遍历全部 `tests/**/test_*.py`）：
 
 ```bash
 # 结构、技能、角色、注册表、宿主或方法台账改动：
 bash scripts/health-check.sh
 
 # 改动具体脚本或规则实现时，仅运行受影响的定向测试：
-python3 tests/test_<affected>.py
+python3 tests/<domain>/test_<affected>.py
 
 # 仅当修改 scripts/check-sdlc.sh 时运行阶段闸门测试：
-bash tests/test-check-sdlc.sh
-LC_ALL=zh_CN.UTF-8 /bin/bash tests/test-check-sdlc.sh
+bash tests/gates/test-check-sdlc.sh
+LC_ALL=zh_CN.UTF-8 /bin/bash tests/gates/test-check-sdlc.sh
 ```
 
 方法文本变更还需登记台账；技能变更还需场景评测，记录实际输入、输出、判定标准、结果与未验证范围。不限定模型、客户端、调用次数或模型对照。详情与命令见[维护流程](maintainers/README.md)。

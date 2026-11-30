@@ -1,5 +1,5 @@
 <svg viewBox="-147 -64 529 851" width="529" xmlns="http://www.w3.org/2000/svg">
-  <metadata id="sdlc">{"type": "state", "owner": "maintainer", "sources": ["../skills/sdlc/references/work-scope.md", "../skills/sdlc/references/task-protocol.md"]}</metadata>
+  <metadata id="sdlc">{"type": "state", "owner": "maintainer", "sources": ["../skills/sdlc/references/protocol/work-scope.md", "../skills/sdlc/references/protocol/task-protocol.md"]}</metadata>
   <style>
     text { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif; }
   </style>

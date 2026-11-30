@@ -5,7 +5,7 @@
 # v4：产品层 PRODUCTCTX、CORE/JOURNEY/TRACKING、设计方向、DESIGNFIRST/ARCH、STRESS、INTEGRATION、
 # J-n E2E 矩阵、E2E 闸门记录、三方验收 ACCEPT、WRITEBACK、accept 排位、--hat product、growth/launch、旧档兼容
 set -u
-ROOT=$(cd "$(dirname "$0")/.." && pwd)
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 CHK="$ROOT/scripts/check-sdlc.sh"
 T=$(mktemp -d "${TMPDIR:-/tmp}/sdlc-check.XXXXXX")
 trap 'rm -rf "$T"' EXIT

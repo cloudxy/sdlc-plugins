@@ -64,12 +64,12 @@ jobs:
           }
 
           map_one() {
-            local f="$1" base
-            if [[ "$f" =~ ^tests/test_[^/]+\.py$ ]]; then
+            local f="$1" domain base
+            if [[ "$f" =~ ^tests/([^/]+/)?test_[^/]+\.py$ ]]; then
               add_test "$f"
               return
             fi
-            if [[ "$f" == "scripts/check-sdlc.sh" || "$f" == "tests/test-check-sdlc.sh" ]]; then
+            if [[ "$f" == "scripts/check-sdlc.sh" || "$f" == "tests/gates/test-check-sdlc.sh" ]]; then
               echo 1 > "$sdlc_flag"
               return
             fi
@@ -77,33 +77,46 @@ jobs:
               echo 1 > "$sdlc_flag"
               base="${f##*/}"
               base="${base%.py}"
-              add_test "tests/test_${base}.py"
+              add_test "tests/gates/test_${base}.py"
               return
             fi
             if [[ "$f" == "scripts/runtime/dispatch_cli.py" || "$f" =~ ^scripts/tools/[^/]+\.py$ ]]; then
-              add_test "tests/test_tools_dispatch.py"
+              add_test "tests/runtime/test_tools_dispatch.py"
+              return
+            fi
+            if [[ "$f" == "scripts/runtime/continuous.py" || "$f" == "scripts/runtime/coordination.py" || "$f" == "scripts/runtime/candidate.py" || "$f" == "scripts/runtime/artifact_versions.py" || "$f" == "scripts/runtime/workspaces.py" ]]; then
+              add_test "tests/runtime/test_continuous_work.py"
               return
             fi
             if [[ "$f" == "scripts/packaging/vendorlib.py" ]]; then
-              add_test "tests/test_vendor_drift.py"
+              add_test "tests/packaging/test_vendor_drift.py"
               return
             fi
-            if [[ "$f" =~ ^scripts/([^/]+/)?[^/]+\.py$ ]]; then
+            if [[ "$f" == "vendor/install.sh" ]]; then
+              add_test "tests/packaging/test_vendor_install.py"
+              return
+            fi
+            if [[ "$f" == "scripts/workflow.py" ]]; then
+              add_test "tests/runtime/test_workflow.py"
+              return
+            fi
+            if [[ "$f" =~ ^scripts/(runtime|gates|evals|packaging)/[^/]+\.py$ ]]; then
+              domain="${BASH_REMATCH[1]}"
               base="${f##*/}"
               base="${base%.py}"
-              add_test "tests/test_${base}.py"
+              add_test "tests/${domain}/test_${base}.py"
               return
             fi
             if [[ "$f" == "maintainers/gate-provenance.json" ]]; then
-              add_test "tests/test_gate_catalog.py"
+              add_test "tests/gates/test_gate_catalog.py"
               return
             fi
             if [[ "$f" == "maintainers/method-baseline.json" || "$f" =~ ^maintainers/method-changes/ ]]; then
-              add_test "tests/test_method_ledger.py"
+              add_test "tests/gates/test_method_ledger.py"
               return
             fi
             if [[ "$f" =~ ^skills/[^/]+/evals(/|$) ]]; then
-              add_test "tests/test_eval_protocol.py"
+              add_test "tests/evals/test_eval_protocol.py"
               return
             fi
           }
@@ -149,11 +162,11 @@ jobs:
           done < "$tests_out"
 
           if [[ -s "$sdlc_flag" ]]; then
-            echo "运行 bash tests/test-check-sdlc.sh"
-            bash tests/test-check-sdlc.sh
+            echo "运行 bash tests/gates/test-check-sdlc.sh"
+            bash tests/gates/test-check-sdlc.sh
             if locale -a 2>/dev/null | grep -Eiq '^zh_CN\.(utf-?8|UTF-8)$'; then
-              echo "运行 LC_ALL=zh_CN.UTF-8 /bin/bash tests/test-check-sdlc.sh"
-              LC_ALL=zh_CN.UTF-8 /bin/bash tests/test-check-sdlc.sh
+              echo "运行 LC_ALL=zh_CN.UTF-8 /bin/bash tests/gates/test-check-sdlc.sh"
+              LC_ALL=zh_CN.UTF-8 /bin/bash tests/gates/test-check-sdlc.sh
             else
               echo "runner 未安装 zh_CN.UTF-8，跳过 locale 校验"
             fi

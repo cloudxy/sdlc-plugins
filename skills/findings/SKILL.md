@@ -54,7 +54,7 @@ List all ten dimensions every time. A dimension, or part of one, that is not app
 Look at the screenshots; do not judge UI from prose.
 
 10. **Architecture & design principles** — audit artifacts and code against our unified engineering canon:
-    - **Deep Modules & Modularity**: Ousterhout deep modules (narrow contract hiding real complexity) vs shallow pass-through wrappers, God modules, leaky abstractions, and SRP/ISP/DIP/LSP/LoD breaches.
+    - **Deep Modules & Modularity**: Ousterhout deep modules (narrow contract hiding real complexity) vs shallow pass-through wrappers, God modules, leaky abstractions, flat dumping-ground directories (`misc/` / `utils/` / flat `tests/` obscuring domain ownership), and SRP/ISP/DIP/LSP/LoD breaches.
     - **SSOT / SVOT & DIE vs AHA**: Single Source/Version of Truth integrity (`contract.md`, `schema.dbml`, `metrics.yaml`, `tokens.css`); **DIE** (duplicating an authoritative business rule, predicate, limit, metric formula or design token = `major`) vs **AHA** (premature flag-ridden abstraction coupling independent lifecycles = `major`).
     - **Parse-Don't-Validate & Illegal States Unrepresentable**: Parse untrusted inputs into typed structures at the boundary; model state machines/discriminated unions instead of conflicting boolean flag soup (`isLoading && isError`) or stringly-typed status checks.
     - **Functional Core / Imperative Shell (Sans-IO), CQS & Statelessness**: Pure deterministic domain logic separated from IO shell; Command-Query Separation (`GET`/preview/dry-run strictly side-effect free); backend process statelessness (no mutable cross-request user/session/task state in process globals or module `dict`s).

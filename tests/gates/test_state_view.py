@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys as _sys
 from pathlib import Path as _Path
-_SCRIPTS_DIR = str(_Path(__file__).resolve().parents[1] / 'scripts')  # _SDLC_SCRIPTS_PATH
+_SCRIPTS_DIR = str(_Path(__file__).resolve().parents[2] / 'scripts')  # _SDLC_SCRIPTS_PATH
 if _SCRIPTS_DIR not in _sys.path:
     _sys.path.insert(0, _SCRIPTS_DIR)
 
@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 from runtime.runtime_protocol import ProtocolError, parse_time  # noqa: E402
 from gates.state_view import read_items, read_map, skipped_roles  # noqa: E402
 from gates import state_view  # noqa: E402
@@ -181,7 +181,7 @@ class StateViewTests(unittest.TestCase):
         self.assertEqual(read_map('discovery:\n  status: killed\n  reopened: {by: user}\n', 'discovery')['status'], 'killed')
 
     def test_template_has_no_records(self):
-        template = (Path(__file__).resolve().parents[1] / 'skills/sdlc/templates/state.yaml').read_text(encoding='utf-8')
+        template = (Path(__file__).resolve().parents[2] / 'skills/sdlc/templates/state.yaml').read_text(encoding='utf-8')
         for view in ('questions', 'null-gates', 'last-fresh', 'skips'):
             self.assertEqual(rows(view, template), [], view)
 
@@ -279,7 +279,7 @@ class StateViewTests(unittest.TestCase):
         rc_empty, raw_empty = capture('summary', '')
         self.assertEqual(rc_empty, 0)
         self.assertIn('feature: none', raw_empty)
-        template = (Path(__file__).resolve().parents[1] / 'skills/sdlc/templates/state.yaml').read_text(encoding='utf-8')
+        template = (Path(__file__).resolve().parents[2] / 'skills/sdlc/templates/state.yaml').read_text(encoding='utf-8')
         rc_template, raw_template = capture('summary', template)
         self.assertEqual(rc_template, 0)
         self.assertIn('feature: <feature-name>', raw_template)

@@ -1,5 +1,5 @@
 <svg viewBox="-117 -64 644 517" width="644" xmlns="http://www.w3.org/2000/svg">
-  <metadata id="sdlc">{"type": "sequence", "owner": "maintainer", "sources": ["../skills/sdlc/references/continuous-work.md", "../workflow/registry.json"]}</metadata>
+  <metadata id="sdlc">{"type": "sequence", "owner": "maintainer", "sources": ["../skills/sdlc/references/modes/continuous-work.md", "../workflow/registry.json"]}</metadata>
   <style>
     text { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif; }
   </style>
