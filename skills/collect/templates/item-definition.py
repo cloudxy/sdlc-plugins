@@ -1,14 +1,15 @@
 # Item 定义模板——每个爬虫的 Item 必须继承此模式
 import hashlib
 import json
-from dataclasses import dataclass, field
+from dataclasses import InitVar, dataclass, field
 
 
 @dataclass
 class BaseItem:
-    """所有爬虫 Item 的基类——分离 URL 去重键与业务内容变更哈希，数据质量在源头保障"""
+    """所有爬虫 Item 的基类——分离请求单元键与业务内容变更哈希，数据质量在源头保障"""
 
     url: str
+    request_body: InitVar[bytes] = field(default=b"", kw_only=True)
     url_key: str = field(default="", init=False)
     content_hash: str = field(default="", init=False)
 
@@ -16,10 +17,13 @@ class BaseItem:
         """子类覆盖：返回参与内容变更检测的归一化业务字段（不含 url_key / content_hash / 采集时间戳）"""
         return {"url": self.url.strip()}
 
-    def __post_init__(self):
-        """url_key 用于请求/URL 去重；content_hash 用于业务载荷变更检测"""
-        normalized_url = self.url.strip().lower()
-        self.url_key = hashlib.sha256(normalized_url.encode("utf-8")).hexdigest()
+    def __post_init__(self, request_body: bytes):
+        """以完整请求 URL 和实际发送的字节生成采集单元键。"""
+        url_bytes = self.url.encode("utf-8")
+        digest = hashlib.sha256(len(url_bytes).to_bytes(8, "big"))
+        digest.update(url_bytes)
+        digest.update(request_body)
+        self.url_key = digest.hexdigest()
         canonical_payload = json.dumps(
             self.payload_fields(), sort_keys=True, ensure_ascii=False
         )

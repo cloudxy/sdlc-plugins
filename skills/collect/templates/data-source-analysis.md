@@ -35,7 +35,7 @@
 - 处置：{降速 / 暂停留证 / 授权通道或人工升级}
 
 ## 恢复、幂等键与主数据对账契约（持久任务、共享依赖或分段交付时必填）
-- **幂等键唯一约束（Idempotency Key Contract）**：{锁定 `url_key` / `url_hash`（跨批次作业锁定 `(job_id, url_key)`）数据库唯一约束 + `ON CONFLICT DO NOTHING` / 确定性幂等归并（将至少一次投递收敛为有效恰好一次 `effectively-once`）；内容变更由 `content_hash` 独立判定}
+- **幂等键唯一约束（Idempotency Key Contract）**：{根据实际发送的完整 URL（含查询参数）与请求体字节共同生成采集单元键 `url_key`。无请求体使用空字节串。为该键建立唯一约束（按作业隔离时使用 `(job_id, url_key)`） + `ON CONFLICT DO NOTHING` / 确定性幂等归并（将至少一次投递收敛为有效恰好一次 `effectively-once`）；内容变更由 `content_hash` 独立判定。旧 URL 单键迁移时依据留存的原请求重建，缺少请求体证据的旧记录标记为待核对}
 - **持久化恢复源（禁内存下标恢复）**：{崩溃/重启后严格从持久化任务表、去重表与重试队列恢复待采差集，**严禁依赖 worker 进程内循环下标（loop index）或内存页码续跑**}
 - **任务身份与接管**：{领取、pending/租约、等待/回队、完成或死信；中断与到期后的回收者及提交校验}
 - **主数据映射 SSOT 与上下文回显对账（Master Data Mapping & Context Echo Reconciliation）**：{品牌/实体/行政区划映射（如 `brand_id`、省市编码）的**唯一权威事实源（SSOT）路径**与对账规则；落库提交前强断言「请求参数实体/地区/时间窗 == 响应载荷回显实体/地区/时间窗 == 当前活跃持久化断点/租约归属」，隔离迟到包与串号}

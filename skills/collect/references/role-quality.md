@@ -18,5 +18,5 @@ Apply alongside [collect SKILL.md](../SKILL.md) across `01-define/tracking.md`, 
 
 ## 3. External Crawler Hygiene & Recovery Boundaries
 
-- **Identity vs payload hashing**: Separate normalized `url_key` (URL deduplication) from `content_hash` (normalized business payload digest for change detection), validating item types/ranges at source before queue handoff.
+- **Identity vs payload hashing**: Separate `url_key` (deduplication by full URL and request body) from `content_hash` (normalized business payload digest for change detection), validating item types/ranges at source before queue handoff.
 - **Ownership, blast radius & `confirmed-empty`**: Close claim-to-pending gaps via atomic leases + commit token checks; bind checkpoints to business keys (never viewport pixels); halt tasks sharing a failed account/quota ledger while independent healthy sources continue; persist valid `data: []` as `confirmed-empty` distinct from `missing`/timeout.
