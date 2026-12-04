@@ -54,7 +54,7 @@ Job: **capture the data the product needs correctly the first time.** Select onl
 - [ ] Every `EV-n` binds to a concrete decision or falsifiable hypothesis (zero `"先埋着以后可能用"`), with `object_action` name, trigger, placement, typed properties, `metrics.yaml` ID, owner and runnable validation?
 - [ ] Identity stitching, logout rotation, offline SDK queue isolation, consent and zero-PII rules enforced?
 - [ ] CDC preserves LSN/tombstones & snapshot handoff; webhooks verify raw-body signatures before fast durable-inbox ACK + pull reconciliation?
-- [ ] External sources deduplicate only when both URL and request body match, lock the resulting request key (or `(job_id, url_key)`) unique constraints + `ON CONFLICT DO NOTHING` / deterministic merge, resume strictly from persistent task/dedup/retry tables (never worker loop indices), enforce master-data mapping SSOT + context echo reconciliation, and distinguish `confirmed-empty` from `missing`?
+- [ ] External sources deduplicate only when both URL and request body match, lock the resulting request key (or `(job_id, url_key)`) unique constraints + `ON CONFLICT DO NOTHING` / deterministic merge, resume strictly from persistent task/dedup/retry tables (never worker loop indices), verify available identity echoes against the request, accept an empty result on the endpoint’s success code even when region or entity is omitted, and distinguish `confirmed-empty` from `missing`?
 - [ ] Validation (`04-verify/collect-validation.md`) proves `emitted → accepted → persisted → queryable` on real samples and verifies UI click ≠ data acquisition success (persisting structured `error_code`, `request_id`, `retryable` on masked HTTP `403` / business JSON errors)?
 
 ## Deep references — when to read them
