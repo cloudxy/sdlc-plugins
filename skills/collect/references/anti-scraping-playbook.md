@@ -42,6 +42,8 @@ TLS 指纹 / Canvas 指纹 / WebDriver 属性检测。爬虫的 TLS 握手与浏
 
 ## 实战模式
 
+> 不同客户端形态（Web 浏览器驱动 + 接口监听 vs App 直连 API + 签名/加密还原 vs Applet 小程序直连 API）在请求头骨架、凭据校验、实时加签与跨重启续采规则上差异显著，设计前同步对照 [三端采集形态与协议边界](client-surface-profiles.md)。
+
 ### 模式 A：静态 HTML + CSS 选择器（最简单）
 
 ```python

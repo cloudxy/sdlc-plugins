@@ -3,14 +3,18 @@
 
 ## 基本信息
 - 目标站点：{URL}
+- 目标端型与采集通道：{Web 浏览器驱动 + 网络接口监听 / App 原生·混合壳直连 API / Applet 小程序直连 API / 静态 HTML / RSS}（三端协议与续采差异见 `references/client-surface-profiles.md`）
 - 数据类型：{HTML / JSON API / RSS / 需 JS 渲染}
 - 更新频率：{实时 / 每小时 / 每日 / 每周}
 
 ## 技术分析
 - robots.txt：{允许 / 禁止 / 部分允许}
 - 观察到的访问限制：{无 / UA 检测 / IP 封禁 / JS 渲染 / CAPTCHA / 指纹检测}（只记录现象；应对遵守下面的访问合同）
-- 数据提取方式：{CSS 选择器 / XPath / JSON 解析 / Playwright}
-- 分页方式：{URL 参数 / POST / 无限滚动}
+- 数据提取方式：{浏览器接口监听（DrissionPage/Playwright/CDP） / 直连 API JSON 解析 / CSS 选择器 / XPath}
+- 请求头骨架与凭据分层：{Web 写浏览器会话/登录态维护；App/Applet 分别列明静态协议头骨架（channel/system/Referer/宿主标识）、动态账号池必填/可空凭据字段及跨端强校验规则}
+- 签名/加密协议还原（仅 App/Applet 直连 API 适用）：{无 / 需还原的签名·加密字段、适用端点范围、入参口径（路径/query/channel/时间戳精度/nonce）、平台独立 `signer` 位置与真实脱敏抓包校验向量}
+- 监听会话与迟到包隔离（仅 Web 接口监听适用）：{监听目标 URL 规则、上下文/筛选切换时重启监听清旧包的方式、页面验证与错误提示轮询策略}
+- 分页与跨重启策略：{URL 参数 / POST / 无限滚动；明确独立单元细粒度续采（Web/独立分区）还是跨重启清脏从头重采（App/Applet 瀑布流深分页）}
 
 ## 数据 Schema
 | 字段 | 类型 | 必填 | 提取方式（选择器/API 字段名） |

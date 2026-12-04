@@ -63,7 +63,9 @@ Job: **capture the data the product needs correctly the first time.** Select onl
 |---|---|
 | [event-design.md](references/event-design.md) | Naming events, properties, identity stitching, client vs server, sampling, consent |
 | [tracking-validation.md](references/tracking-validation.md) | Writing validation steps, `qa` verifying `EV-n`, post-launch data-quality monitors |
-| [collection-recovery.md](references/collection-recovery.md) | Persistent tasks, leases, business checkpoints, shared failures, budgets or staged delivery |
+| [collection-recovery.md](references/collection-recovery.md) | Persistent tasks, leases, business checkpoints, static/dynamic config layering, shared failures, budgets or staged delivery |
+| [client-surface-profiles.md](references/client-surface-profiles.md) | Choosing or designing Web (browser + network interception) vs App vs Applet direct-API collectors, headers, live signing/encryption restoration, and surface-specific resume rules |
+| [web-browser-interception.md](references/web-browser-interception.md) | Deep Web SPA browser-automation + network packet-interception architecture: shared-browser multi-type fusion, resilient controls, listener isolation, dynamic pagination self-healing, partial-module circuit breaking, and non-blocking audit |
 | [collector-design.md](references/collector-design.md) | Designing or reviewing recurring collectors across architecture, admission, logs, Redis and data accuracy |
 | [industry-data-sops.md](../schema/references/industry-data-sops.md) | CDC log ordering, tombstones, outbox/inbox delivery, schema evolution & industry data rules |
 | [scrapy-redis-distributed.md](references/scrapy-redis-distributed.md) | Building or debugging a distributed queue crawler |
