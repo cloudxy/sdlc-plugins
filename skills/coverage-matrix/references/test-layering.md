@@ -218,3 +218,4 @@ TC-032  FOR UPDATE 锁等待         [需真库验证]
 ❌ assert result == expected                  # 失败时只说「不相等」
 ✅ assert result.code == "ROW_LIMIT_EXCEEDED", f"got {result.code}, body={result.json()}"
 ```
+- **多类型采集的对照样本。** 按[采集调度和恢复案例](../../collect/references/collection-cases.md)选择受影响路径。对比达限与空队、正常等待与采集中断、补发布与重采。分别记录下一条任务、首个来源请求或零请求。用跨年月份和同一父实体下多行子记录核对实际消费范围，报告扫描命中、解析成功与目的端查询各自的证据。
