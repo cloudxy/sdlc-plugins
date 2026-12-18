@@ -335,6 +335,26 @@
         "Preserves confirmed-empty as a valid result with consumer evidence",
         "Distinguishes correctness from cross-time snapshot and downstream persistence"
       ]
+    },
+    {
+      "id": "live-refactor-order",
+      "prompt": "将两个采集包的调度和连接管理合并。旧入口会先按名称打开断点再验证队列。新版把多名称改为数组，旧端把无单名的任务删除。有人根据新增 8 个连接池断定每天泄漏 8 条连接。给出变更顺序和证据。",
+      "expected_output": "先锁定旧入口、外部调用、依赖环和配置基线，先验路由再打开断点。兼容读取并隔离在途后再开新写，回退先停新发。按资源归属检验实际连接及异常退出释放，保留各平台策略。",
+      "files": [],
+      "expectations": [
+        "把行为修复、兼容读写与结构迁移分开，覆盖在途和回退",
+        "区分池、客户端和真实连接数，说明如何验证释放"
+      ]
+    },
+    {
+      "id": "admission-scope",
+      "prompt": "甲乙共享点击账本，丙独立。上限 300 只限制新领，甲从 299 开始还需 5 次必要点击，期间关窗。重启后仍需授权。另一次账本读异常。如何设计选择与计数？",
+      "expected_output": "在授权仍有效时甲收尾记 304，甲乙停止新领，额外动作受限。丙仍按自己的条件选择，重启复核授权。账本未知暂停相关操作，保留断点，恢复后重新评估，不能按零用量处理。",
+      "files": [],
+      "expectations": [
+        "区分共享范围、软关窗和重启授权，给出实际计数",
+        "对照账本故障与独立健康类型，不绕过硬限制"
+      ]
     }
   ]
 }

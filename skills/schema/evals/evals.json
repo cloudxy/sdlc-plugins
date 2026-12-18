@@ -138,6 +138,26 @@
         "Retransmits e1 with the same identity and payload after ambiguous acknowledgement",
         "Commits business effects and deduplication before acknowledging/removing input"
       ]
+    },
+    {
+      "id": "migration-interrupted-stamp",
+      "prompt": "两个迁移共享父版本，各自已在部分库执行。一次建表成功后版本记录写入前断电。升级已有表存在判断。新批导入还把每行自增主键当实体 ID，行数相同但人工备注失联。怎样处理？",
+      "expected_output": "分别核对迁移图和真实库结构。确认兼容再合并分支，验证父、任一分支、双分支、重复升级及中断恢复，核列、索引和数据。行 ID 与实体分离，无可信源 ID 时明确匹配、歧义和改名裁决。",
+      "files": [],
+      "expectations": [
+        "覆盖多头和建表后未记版本两个独立问题，检查实际元数据及旧数据",
+        "按业务身份核对重导和人工记录，避免擅定无 ID 的匹配规则"
+      ]
+    },
+    {
+      "id": "empty-array-contract",
+      "prompt": "生产样本的热门品牌数组为空。采集器对非空成员原样透传，字段定义建议把 slug 改成 brand_slug，迁移、模型和测试都从目标列清单生成。能否认定映射已验证？",
+      "expected_output": "空样本只验证空分支。追实际投影，从非空来源或明确标注的构造输入经真实生产函数核对键名，再走消费者读回。先明确映射由哪一层负责，保留未拿到真实非空样本的限制。",
+      "files": [],
+      "expectations": [
+        "识别同源自证，区分原始键和投影键",
+        "给出非空对照与责任边界，不伪造真实样本"
+      ]
     }
   ]
 }

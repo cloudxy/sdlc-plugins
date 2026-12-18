@@ -24,6 +24,10 @@ Read the section for the producing role (`frontend`, `backend`, `algo`, `miner`)
 - Respects **DBA vs Backend Migration Ownership**: destructive/expand-contract/shared-table DDL belongs exclusively to `dba`; authorized additive slice-local models match `schema.dbml` 1:1 (including index `ASC`/`DESC` and package manifest) with verbatim parity output.
 - Verbatim targeted test evidence covers rollback, idempotency race, concurrent write (`rows == 0`), and external timeout/brownout, plus masked structured logs (`trace_id`, zero PII/secrets).
 
+- **When publishing jobs**, enumerate scheduled, manual, split, priority-change and legacy paths. Protect the authoritative ID through rule expansion. For database-issued IDs, use a separate connection at enqueue to verify the committed row and payload. Exercise commit failure, a lost enqueue reply, intentional new publication and replay of the original intent. Count resulting business effects.
+- **For grouped work**, compare the intended members with the accepted members before exposing a runnable group. Include cancel, priority changes and scheduled cleanup in that check. A failed second enqueue must leave a recoverable group. A late completion may release only its own claim.
+- **For mutating batch tools**, compare preview and write decisions on the same frozen inputs, including removals, manual overrides and protected rows. Exercise an omitted filter, an explicit empty selection and malformed identifiers. Reject accidental widening of scope. Verify zero mutations during preview.
+
 ### `algo` (`lane_file: ai`)
 - Supports full lifecycle (`implement/T-<n>`, `implement/explore`, `implement/evaluate`, `implement/diagnose`, `implement/fix`): builds/pins a versioned 5-layer stratified `eval-set-v<n>` (frozen `test` split, ≥80% inter-annotator agreement) **before** claiming any quality metric.
 - Benchmarks cheapest rules/non-AI baseline first; changes **one variable per round** and preserves all rounds (including negative iterations); separates retrieval (`Recall@k` with pre-retrieval `tenant_id`/ACL filter) from generation faithfulness + citation verification.

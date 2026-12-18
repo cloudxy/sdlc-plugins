@@ -18,6 +18,14 @@ Single source of procedure: [Architecture — Excellence and self-check](../SKIL
 - **`shape/contract` & `security-review`**: Every declared file exists in packet; data semantics handed to `dba` without dictating table columns; `[SEC-n]` names implementer, negative check, and external residual-risk approver.
 - **`shape/change-impact` & `verify/conformance`**: Accepted contract stays frozen while owner approval is pending; conformance separates static code, executed revision checks, and identified running builds (`unverified` blocks sign-off).
 
+## Refactoring a running collector or queue consumer
+
+- Draw the actual producer → selector → owner → adapter → staging → consumer path, including manual, recovery and cleanup entry points. Separate invariant mechanics from platform policy. Share a scheduler only where its ownership, limits and failure scopes match. Keep protocol, response interpretation and per-source settings with their owners.
+- Order changes by failure exposure. Capture a reproducible baseline first. Validate route and mode before opening an existing checkpoint. Introduce compatible readers before new payloads, then switch writers and reconcile in-flight work. Isolate intentional behavior changes from moves. Test old call sites, exception types, fresh imports and dependency cycles across packages.
+- State what the deployed permissions can guarantee at claim, commit and release. Show what happens if the old worker finishes after takeover. A local lock, version read or checkpoint alone supplies no proof of stale-write rejection at the destination. If grouping is required, show how membership freezes and how a half-published group recovers.
+- For multi-queue admission specify priority, scope of counters, what consumes them, and the first action allowed after a limit, restart or day change. Distinguish soft limits on new work from hard authorization. A missing or corrupt shared ledger cannot be interpreted as unused capacity. Test a healthy independent queue as a control.
+- For pooled clients identify who owns creation, reuse and shutdown on success and failure. Measure open connections after teardown separately from client and pool counts. Reproduce a leak before assigning its size.
+
 ## Second-Order Scan (Run Before Sign-Off)
 
 1. **`In-Doubt` & Crash Window**: If the process crashes or times out right after sending an external call/publish, how do we avoid double-charging, lost work, or stuck leases?

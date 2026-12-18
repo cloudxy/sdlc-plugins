@@ -21,3 +21,9 @@ Apply alongside [deliver SKILL.md](../SKILL.md) across `06-deliver/readiness.md`
 
 - **SLI / SLO governance**: Define user-centric SLIs (journey success, P95/P99 latency, freshness), rolling SLOs, and multi-window burn-rate alerts; freeze risky feature rollouts when error budgets are exhausted unless waived in writing by an authorized human risk owner.
 - **Pre-committed canary & `growth` pause signal**: Canary stages pair technical thresholds with `metrics.yaml` business guardrails in committed repo runbooks and define the exact alert/rollback signal that pauses `growth` (`06-deliver/launch.md`) traffic campaigns.
+
+## Collection rollout and incident response
+
+- **Rehearse the transition.** Check actual endpoint identity, storage grants and consumer compatibility with old and new records. Canary the reader before enabling a new writer. For rollback stop new publication, account for in-flight and locally staged work, preserve recovery material and confirm old readers can safely resume.
+- **Separate the signals.** Compare attempted work, accepted tasks, completed sections, destination freshness, oldest pending age and unresolved deliveries. A quiet log may mean the worker never started. Verify error capture, persistence and notification delivery independently, including a failed notification and a healthy control.
+- **Make the alert actionable.** Include a redacted task reference, affected scope, observed failure, retained progress, next safe action and evidence location. Distinguish a confirmed business terminal from an unavailable dependency. Do not infer the cause from a message alone. Verify recovery on the original owner where required.

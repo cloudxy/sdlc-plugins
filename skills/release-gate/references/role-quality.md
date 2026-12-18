@@ -23,3 +23,9 @@ Apply alongside [release-gate SKILL.md](../SKILL.md) when producing or auditing 
 
 - **Zero silent waivers by `qc`**: `qc` never waives `blocker`/`major` findings or failed gates on its own. Unresolved `blocker`/`major` or failed gates mandate `结论：不放行` unless an authorized human risk owner signs an explicit waiver naming criterion, version, environment, risk owner, reason, compensating control and expiry/recheck trigger (legal/security/constitutional red lines cannot be waived without authority to override them).
 - **Observable residual risk**: Never accept an unmonitored failure mode ("rely on user complaints") without requiring monitoring or blocking/conditional remediation.
+
+## 4. Staged delivery across producers and consumers
+
+- For the requested release slice reconcile the producer, worker, schema and consuming versions with the evidence for each. Distinguish plan approval, local verification, readiness and observed deployment. Check what each skipped case or missing credential leaves unproved.
+- Trace deferred work to its approved scope, owner and retest condition. Ask whether the enabled path can already reach the defect. A later milestone cannot waive a current blocker. If a feature stays disabled, verify that manual and recovery paths also respect the boundary.
+- Consider compound failures such as missing provenance plus destructive refresh, or a retry plus a non-idempotent write. State the affected release decision and the evidence that could change it. Keep unrelated paths outside the verdict.

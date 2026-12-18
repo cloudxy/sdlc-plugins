@@ -19,6 +19,12 @@ Both `pm` (self-check before return) and `reviewer` / `qc` (independent G-fresh)
 2. **One Truth per Concept (SSOT / SVOT):** Definitions of domain terms belong in `domain-model.md §2`; metric formulas belong in `data/metrics.yaml`; raw user voices belong in `signal-store.md`. `spec.md` binds versions and thresholds, never forks definitions.
 3. **Domain-Specific Rigor:** Apply [industry-product-sops.md](industry-product-sops.md) for the active `project_profile` (e.g., buyer/admin/user split for `b2b-saas`, double-entry/refund invariants for `fintech-ledger`, lineage/draft-vs-history separation for `aigc-workbench`, N-2/offline conflict rules for `client-iot-localfirst`).
 
+## When a feed has multiple modes, members or reporting periods
+
+- **Resolve changed decisions in the spec and examples together.** Identify the dated ruling, the assumption it supersedes and which existing acceptance cases must change. Separate confirmed rules, implementation defaults, deferred work and open choices. A scheduling order alone creates no dependency between independently enabled feeds.
+- **Name the unit at each decision.** Who may publish independently? Which members must one worker finish before handoff? Which sections may become visible independently? Give a partial-failure example with the exact values that change, stay visible or wait. Distinguish a missing source month from a newer month still syncing.
+- **Specify field meaning before aggregation.** For each disputed value identify grain, source period, denominator or approximation, conflict policy and who may clear prior values. A list of counts cannot identify a union. Mark any agreed proxy and its bias. Leave an unavailable weight unresolved for that metric while independent work proceeds.
+
 ## Second-Order Scan (Before Delivery)
 
 - **Gaming & Counter-Effect:** If the team hits the driver metric by 2× tomorrow through an aggressive shortcut, what breaks — refunds, support tickets, token COGS, push opt-outs, or latency? Is that exact counter-guardrail bound with a redline?

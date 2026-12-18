@@ -17,6 +17,12 @@ Single source of procedure: [debug](../SKILL.md). Apply during standalone `imple
 - **Rework / `implement/fix` (`## Debug record`)**: Appends reproduction command, `hypothesis -> probe -> result` elimination log, `root_cause` mechanism, minimal fix diff summary, and verbatim re-run (multi-iteration / barrier-tested when fixing a race/flake).
 - **Live Incident Context**: Separates immediate authorized operational mitigation from root-cause proof so service restoration is never delayed by investigation.
 
+## Conflicting evidence in a data pipeline
+
+- Put two distinguishable samples side by side. For each hop record environment, revision, command, identity, payload fields, state, timestamp meaning and the evidence actually available. Locate the earliest observed divergence. Separate an already-bad input from the component that created it. Mark any missing upstream proof.
+- Test competing explanations independently. Seed a stale field only in the local log, then only in the remote merge. Freeze the clock for two distinct tasks. Repeat with the first row already consumed. Compare log updates, payload keys, receipts and destination values. For missing columns, inspect old writers and imports as well as the active parser.
+- Before inferring loss, align environments, ID domains, date windows, retention start, deletion policy and consumer scan scope. Report whether a join was meaningful. A successful reproducer proves the failure condition. Verify a repair with the same input and a healthy control.
+
 ## Second-Order Scan (Run Before Sign-Off)
 
 1. **Leftover Speculative Edits**: Were all temporary probes and rejected-hypothesis patches cleanly reverted so only the confirmed minimal fix remains?

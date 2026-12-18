@@ -29,3 +29,9 @@ Apply alongside [findings SKILL.md](../SKILL.md) across code and non-code review
 
 - **High signal, zero padding**: Five crisp, `file:line`-evidenced findings beat twenty style nitpicks; `zero findings` with a verified 10-dimension table is a strong outcome when earned.
 - **Read-only honesty**: Never simulate `Bash`/browser execution in prose. Separate `static source check` from `recorded log/screenshot verification`; bounce unverified interactive claims to the manager (`qa`) as explicit Dimension 3 gaps.
+
+## 4. Review a multi-stage change against its execution history
+
+- Build a short decision trail for the finding. Cite the current ruling, affected revision and concrete counterexample. Withdraw a finding when its premise is contradicted, and identify the independent risk that remains. Separate a proposal, a shipped change and an observation from the target environment.
+- Follow one real producer-shaped input through the changed branch and consumer. Inspect alternate writers, cleanup, prior-format reads and direct invocations. Check whether a fixture bypasses validation or an asserted field was copied from the request. Seek a counterexample where counts pass but members, period or values differ.
+- Reconcile claimed passes, failures, skips, substitutions and untracked fixtures against raw records and the tested tree. For a rework, distinguish fixed, still reproducible, deferred and unverified items. Moving a finding to a later phase keeps it open with its owner and retest condition. Keep the review read-only.

@@ -21,3 +21,8 @@ Apply alongside [cicd SKILL.md](../SKILL.md) when producing or reviewing `06-del
 - **Immutable pinning & attestation**: Pin runner images and third-party CI actions to immutable commit SHAs / digests (never mutable `@main` or `:latest`), inject secrets strictly via vault/OIDC references, and emit CycloneDX/SPDX SBOMs + cryptographic provenance signatures (Cosign / SLSA) on release artifacts.
 - **Irreversible client & package publish gating**: Separate PR build/ABI/semver checks from irreversible store/registry publication (App Store / Play / notarized desktop binaries / `npm` / `PyPI` / `crates`), gating publish behind explicit release tags, N-2 API compatibility checks and `qc` readiness.
 - **Strict `gates[]` reuse**: Reuse CI green logs only when commit/tree SHA, clean worktree state, lockfiles, `sdlc.config.yaml`, gate script version, target OS/arch and external fixtures all match; report unexecuted remote pipelines honestly rather than fabricating run URLs.
+
+## 4. Bootstrap and reproducible targeted checks
+
+- For a launcher change, probe the selected executable from the actual shell. Capture its resolved path, base runtime, version, environment and exit status. Verify dependency installation and application startup use the intended interpreter. Exercise a stale virtual environment, an unusable alias before a valid installation, a path containing spaces and a second launch with no download.
+- Check that every claimed CI fixture is tracked or reproducibly provisioned. Separate offline tests from credentialed or device-only checks. Verify a failing child process reaches the job exit code. Scope changed-path checks to the affected platform and real shared consumers.
